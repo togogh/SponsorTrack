@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, Query
 from typing import Optional
 from backend.schemas.video_sponsorship import VideoSponsorshipRequest, VideoSponsorshipResponse
-from pydantic import HttpUrl, ValidationError
+from pydantic import HttpUrl, ValidationError, UUID4
 from fastapi.exceptions import RequestValidationError
 from backend.services.video_sponsorship.video_sponsorship import VideoSponsorshipService
 from backend.core.session import session_dependency
@@ -30,11 +30,14 @@ def get_video_sponsorship_service() -> VideoSponsorshipService:
 
 
 def parse_video_sponsorship_request(
-    id: Optional[str] = Query(None),
-    url: Optional[HttpUrl] = Query(None),
+    youtube_id: Optional[str] = Query(None),
+    youtube_url: Optional[HttpUrl] = Query(None),
+    video_uuid: Optional[UUID4] = Query(None),
 ) -> VideoSponsorshipRequest:
     try:
-        return VideoSponsorshipRequest(id=id, url=url)
+        return VideoSponsorshipRequest(
+            youtube_id=youtube_id, youtube_url=youtube_url, video_uuid=video_uuid
+        )
     except ValidationError as e:
         logger.error(e)
         raise RequestValidationError(e.errors())

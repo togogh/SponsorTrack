@@ -6,25 +6,34 @@ from .sponsorship import SponsorLinksValidatorMixin
 
 
 class VideoSponsorshipRequest(BaseModel):
-    id: Optional[str] = None
-    url: Optional[HttpUrl] = None
+    youtube_id: Optional[str] = None
+    youtube_url: Optional[HttpUrl] = None
+    video_uuid: Optional[UUID4] = None
 
-    @field_validator("url")
+    @field_validator("youtube_url")
     @classmethod
-    def validate_youtube_url(cls, url: Optional[HttpUrl]) -> Optional[HttpUrl]:
-        if not url:
+    def validate_youtube_url(cls, youtube_url: Optional[HttpUrl]) -> Optional[HttpUrl]:
+        if not youtube_url:
             return None
-        parse_result = urlparse(str(url))
+        parse_result = urlparse(str(youtube_url))
         if parse_result.netloc not in constants.YOUTUBE_DOMAINS:
             raise ValueError("Url should be a valid Youtube url")
-        return HttpUrl(url)
+        return HttpUrl(youtube_url)
 
     @model_validator(mode="after")
     def ensure_url_or_id(self) -> "VideoSponsorshipRequest":
-        if not self.id and not self.url:
-            raise ValueError("One of `id` or `url` must be provided.")
-        if self.id and self.url:
-            raise ValueError("Only one of `id` or `url` should be provided.")
+        if not self.youtube_id and not self.youtube_url and not self.video_uuid:
+            raise ValueError(
+                "One of `youtube_id`, `youtube_url`, or `video_uuid` must be provided."
+            )
+        if (
+            (self.youtube_id and self.youtube_url)
+            or (self.youtube_id and self.video_uuid)
+            or (self.youtube_url and self.video_uuid)
+        ):
+            raise ValueError(
+                "Only one of `youtube_id`, `youtube_url`, or `video_uuid` should be provided."
+            )
         return self
 
 
