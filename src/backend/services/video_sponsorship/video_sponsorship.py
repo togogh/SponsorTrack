@@ -103,8 +103,6 @@ class VideoSponsorshipService:
         task_id = str(job.task_id)
         status = job.status
         result = AsyncResult(task_id)
-        print("i am here")
-        print(task_id)
         if result != status:
             if result.status == "FAILURE":
                 data = VideoSponsorshipJobUpdate(status="FAILURE", error_message=str(result.result))
@@ -177,7 +175,6 @@ class VideoSponsorshipService:
                 else:
                     job = await self.trigger_create_task(youtube_id, session)
                     response = await self.get_job_response(job, session)
-                    print("responding")
                     return response
 
     async def trigger_create_task(
