@@ -7,14 +7,18 @@ from backend.core.types import DeployEnv
 from pydantic import PostgresDsn
 
 
-@asynccontextmanager
-async def get_engine(schema=None):
-    port = db_settings.POSTGRES_LOCAL_PORT
-    DATABASE_URL: PostgresDsn = (
+def get_db_url() -> PostgresDsn:
+    db_url = (
         f"postgresql+asyncpg://{db_settings.POSTGRES_USER}:"
-        f"{db_settings.POSTGRES_PASSWORD}@{db_settings.POSTGRES_SERVER}:{port}/"
+        f"{db_settings.POSTGRES_PASSWORD}@{db_settings.POSTGRES_SERVER}:{db_settings.POSTGRES_LOCAL_PORT}/"
         f"{db_settings.POSTGRES_DB}"
     )
+    return db_url
+
+
+@asynccontextmanager
+async def get_engine(schema=None):
+    db_url = get_db_url()
     if not schema:
         if deploy_settings.DEPLOY_ENV == DeployEnv.PROD:
             schema = db_settings.POSTGRES_PROD_SCHEMA
@@ -23,7 +27,7 @@ async def get_engine(schema=None):
         else:
             schema = db_settings.POSTGRES_DEV_SCHEMA
     engine = create_async_engine(
-        DATABASE_URL, echo=True, execution_options={"schema_translate_map": {"env": schema}}
+        db_url, echo=True, execution_options={"schema_translate_map": {"env": schema}}
     )
     try:
         yield engine
