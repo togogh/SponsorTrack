@@ -1,6 +1,10 @@
 from fastapi import APIRouter, Depends, Query
 from typing import Optional
-from backend.schemas.video_sponsorship import VideoSponsorshipRequest, VideoSponsorshipResponse
+from backend.schemas.all import (
+    VideoSponsorshipParams,
+    VideoSponsorshipResponse,
+    VideoSponsorshipJobResponse,
+)
 from pydantic import HttpUrl, ValidationError, UUID4
 from fastapi.exceptions import RequestValidationError
 from backend.services.video_sponsorship.video_sponsorship import VideoSponsorshipService
@@ -33,9 +37,9 @@ def parse_video_sponsorship_request(
     youtube_id: Optional[str] = Query(None),
     youtube_url: Optional[HttpUrl] = Query(None),
     video_uuid: Optional[UUID4] = Query(None),
-) -> VideoSponsorshipRequest:
+) -> VideoSponsorshipParams:
     try:
-        return VideoSponsorshipRequest(
+        return VideoSponsorshipParams(
             youtube_id=youtube_id, youtube_url=youtube_url, video_uuid=video_uuid
         )
     except ValidationError as e:
@@ -43,14 +47,35 @@ def parse_video_sponsorship_request(
         raise RequestValidationError(e.errors())
 
 
-@router.get("/videos/sponsorships/", response_model=VideoSponsorshipResponse)
+@router.get(
+    "/videos/sponsorships/",
+    response_model=VideoSponsorshipResponse | VideoSponsorshipJobResponse,
+    status_code=200,
+)
 async def get_video_sponsorships(
-    params: VideoSponsorshipRequest = Depends(parse_video_sponsorship_request),
+    params: VideoSponsorshipParams = Depends(parse_video_sponsorship_request),
     service: VideoSponsorshipService = Depends(get_video_sponsorship_service),
     session: AsyncSession = Depends(session_dependency),
 ):
     try:
-        return await service.get_video_sponsorships(params, session)
+        return await service.fetch_video_sponsorships(params, session, is_create=False)
+    except Exception as e:
+        logger.error(e)
+        raise e
+
+
+@router.put(
+    "/videos/sponsorships/",
+    response_model=VideoSponsorshipResponse | VideoSponsorshipJobResponse,
+    status_code=200,
+)
+async def put_video_sponsorships(
+    params: VideoSponsorshipParams = Depends(parse_video_sponsorship_request),
+    service: VideoSponsorshipService = Depends(get_video_sponsorship_service),
+    session: AsyncSession = Depends(session_dependency),
+):
+    try:
+        return await service.fetch_video_sponsorships(params, session, is_create=True)
     except Exception as e:
         logger.error(e)
         raise e
