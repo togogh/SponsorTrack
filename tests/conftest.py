@@ -1,6 +1,6 @@
 import pytest_asyncio
 import pytest
-from backend.core.session import get_engine, get_session, session_dependency
+from backend.core.session import get_engine, get_async_session, session_dependency
 from backend.core.settings import db_settings
 from sqlalchemy import text
 from httpx import AsyncClient, ASGITransport
@@ -15,7 +15,7 @@ async def test_engine():
 
 @pytest_asyncio.fixture(scope="session", autouse=True)
 async def reset_test_schema(test_engine):
-    async with get_session(engine=test_engine) as session:
+    async with get_async_session(engine=test_engine) as session:
         result = await session.execute(
             text(f"""
             SELECT table_name 
@@ -35,7 +35,7 @@ async def reset_test_schema(test_engine):
 
 @pytest_asyncio.fixture(scope="session")
 async def test_session(test_engine):
-    async with get_session(engine=test_engine) as session:
+    async with get_async_session(engine=test_engine) as session:
         yield session
 
 

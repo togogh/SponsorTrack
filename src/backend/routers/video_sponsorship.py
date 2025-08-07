@@ -17,6 +17,7 @@ from backend.repositories.all import (
     VideoMetadataRepository,
     GeneratedSponsorshipRepository,
     SponsorshipRepository,
+    VideoSponsorshipJobRepository,
 )
 
 router = APIRouter()
@@ -30,6 +31,7 @@ def get_video_sponsorship_service() -> VideoSponsorshipService:
         VideoMetadataRepository,
         SponsorshipRepository,
         GeneratedSponsorshipRepository,
+        VideoSponsorshipJobRepository,
     )
 
 

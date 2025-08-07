@@ -5,13 +5,12 @@ from backend.repositories.all import VideoRepository
 from backend.schemas.all import VideoCreate
 from sqlalchemy.ext.asyncio import AsyncSession
 from backend.models.all import Video
+from backend.utils.http import get_requests_session
 
 
 async def extract_id_from_url(url: HttpUrl) -> str:
     # Extract video id from url
-
     parse_result = urlparse(str(url))
-
     try:
         if parse_result.path == "/watch":
             video_id = parse_qs(parse_result.query)["v"][0]
@@ -33,6 +32,16 @@ async def extract_id_from_url(url: HttpUrl) -> str:
         raise HTTPException(status_code=400, detail="Input url doesn't contain a valid video id")
 
 
+async def ensure_video_exists_on_youtube(youtube_id: str) -> str:
+    # Check if video id belongs to an actual youtube video
+    s = get_requests_session()
+    url = f"https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v={youtube_id}&format=json"
+    response = s.get(url)
+    if response.status_code != 200:
+        raise HTTPException(status_code=404, detail="Video id doesn't exist on Youtube")
+    return youtube_id
+
+
 async def get_youtube_id(id: str, url: HttpUrl) -> str:
     return id or await extract_id_from_url(url)
 
@@ -51,4 +60,9 @@ async def get_or_create_video(
     video = await video_repo.get_by_youtube_id(youtube_id, session)
     if not video:
         video = await create_video(youtube_id, video_repo, session)
+    return video
+
+
+async def get_video(youtube_id: str, video_repo: VideoRepository, session: AsyncSession) -> Video:
+    video = await video_repo.get_by_youtube_id(youtube_id, session)
     return video

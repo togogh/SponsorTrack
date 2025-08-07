@@ -24,8 +24,15 @@ from backend.schemas.flag import (
     FlagUpdate,  # noqa: F401
     FlagCreate,  # noqa: F401
 )
-from backend.schemas.video_sponsorship import (
-    VideoSponsorshipData,  # noqa: F401
-    VideoSponsorshipRequest,  # noqa: F401
+from backend.schemas.video_sponsorship_request import (
+    VideoSponsorshipResponseSponsorships,  # noqa: F401
+    VideoSponsorshipParams,  # noqa: F401
     VideoSponsorshipResponse,  # noqa: F401
+    VideoSponsorshipResponseSegments,  # noqa: F401
+)
+from .video_sponsorship_job import (
+    VideoSponsorshipJobResponse,  # noqa: F401
+    JobStatus,  # noqa: F401
+    VideoSponsorshipJobCreate,  # noqa: F401
+    VideoSponsorshipJobUpdate,  # noqa: F401
 )

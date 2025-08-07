@@ -9,9 +9,21 @@ import json
 
 
 async def get_sponsorships(
-    video_id: UUID4, sponsorship_repo: SponsorshipRepository, session: AsyncSession
+    sponsorship_repo: SponsorshipRepository,
+    session: AsyncSession,
+    video_id: UUID4 = None,
+    sponsored_segment_id: UUID4 = None,
 ) -> list[Sponsorship]:
-    sponsorships = await sponsorship_repo.get_by_video_id(video_id, session)
+    if sponsored_segment_id and video_id:
+        raise ValueError("Only provide one kind of id.")
+
+    if sponsored_segment_id:
+        sponsorships = await sponsorship_repo.get_by_segment_id(sponsored_segment_id, session)
+    elif video_id:
+        sponsorships = await sponsorship_repo.get_by_video_id(video_id, session)
+    else:
+        raise ValueError("At least one id must be given.")
+
     return sponsorships
 
 

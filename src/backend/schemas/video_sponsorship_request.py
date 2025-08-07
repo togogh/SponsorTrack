@@ -5,7 +5,7 @@ from urllib.parse import urlparse
 from .sponsorship import SponsorLinksValidatorMixin
 
 
-class VideoSponsorshipRequest(BaseModel):
+class VideoSponsorshipParams(BaseModel):
     youtube_id: Optional[str] = None
     youtube_url: Optional[HttpUrl] = None
     video_uuid: Optional[UUID4] = None
@@ -21,7 +21,7 @@ class VideoSponsorshipRequest(BaseModel):
         return HttpUrl(youtube_url)
 
     @model_validator(mode="after")
-    def ensure_url_or_id(self) -> "VideoSponsorshipRequest":
+    def ensure_url_or_id(self) -> "VideoSponsorshipParams":
         if not self.youtube_id and not self.youtube_url and not self.video_uuid:
             raise ValueError(
                 "One of `youtube_id`, `youtube_url`, or `video_uuid` must be provided."
@@ -37,10 +37,8 @@ class VideoSponsorshipRequest(BaseModel):
         return self
 
 
-class VideoSponsorshipData(SponsorLinksValidatorMixin, BaseModel):
-    id: UUID4
-    start_time: float
-    end_time: float
+class VideoSponsorshipResponseSponsorships(SponsorLinksValidatorMixin, BaseModel):
+    sponsorship_id: UUID4
     sponsor_name: str
     sponsor_description: str
     sponsor_links: list[str] | None = None
@@ -48,6 +46,13 @@ class VideoSponsorshipData(SponsorLinksValidatorMixin, BaseModel):
     sponsor_offer: str | None = None
 
 
+class VideoSponsorshipResponseSegments(BaseModel):
+    segment_id: UUID4
+    segment_start_time: float
+    segment_end_time: float
+    segment_sponsorships: list[VideoSponsorshipResponseSponsorships]
+
+
 class VideoSponsorshipResponse(BaseModel):
     youtube_id: str
-    sponsorships: list[VideoSponsorshipData]
+    sponsored_segments: list[VideoSponsorshipResponseSegments]

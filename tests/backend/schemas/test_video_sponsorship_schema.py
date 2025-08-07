@@ -1,4 +1,4 @@
-from backend.schemas.video_sponsorship import VideoSponsorshipRequest
+from backend.schemas.video_sponsorship_request import VideoSponsorshipParams
 import pytest
 from pydantic import ValidationError
 
@@ -41,13 +41,13 @@ from pydantic import ValidationError
 async def test_validate_youtube_url(url, expected_output, expected_error):
     if expected_error is not None:
         with pytest.raises(expected_error):
-            VideoSponsorshipRequest(url=url)
+            VideoSponsorshipParams(url=url)
     else:
         if not url:
-            request = VideoSponsorshipRequest(id="0", url=url)
+            request = VideoSponsorshipParams(id="0", url=url)
             assert request.url == expected_output
         else:
-            request = VideoSponsorshipRequest(url=url)
+            request = VideoSponsorshipParams(url=url)
             assert str(request.url) == expected_output
 
 
@@ -66,9 +66,9 @@ async def test_validate_youtube_url(url, expected_output, expected_error):
 async def test_ensure_url_or_id(input, expected_error):
     if expected_error is not None:
         with pytest.raises(expected_error):
-            VideoSponsorshipRequest(**input)
+            VideoSponsorshipParams(**input)
     else:
-        request = VideoSponsorshipRequest(**input)
+        request = VideoSponsorshipParams(**input)
         for k, v in input.items():
             if v is None:
                 assert getattr(request, k) == v
