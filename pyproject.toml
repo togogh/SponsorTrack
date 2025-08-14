@@ -26,6 +26,7 @@ dependencies = [
     "pytest-asyncio>=1.0.0",
     "pytest-env>=1.1.5",
     "thefuzz>=0.22.1",
+    "vulture>=2.14",
     "youtube-transcript-api>=1.1.0",
     "yt-dlp>=2025.4.30",
 ]
