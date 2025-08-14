@@ -17,7 +17,7 @@ from backend.schemas.all import (
     VideoSponsorshipJobCreate,
     VideoSponsorshipJobUpdate,
 )
-from .video import create_video, extract_id_from_url, ensure_video_exists_on_youtube
+from .video import create_video, get_video_and_youtube_id
 from .sponsorship import get_sponsorships, create_sponsorships
 from .sponsored_segments import get_sponsored_segments, get_or_create_sponsored_segments
 from .video_metadata import get_or_extract_metadata
@@ -128,15 +128,7 @@ class VideoSponsorshipService:
     async def fetch_video_sponsorships(
         self, params: VideoSponsorshipParams, session: AsyncSession, is_create: bool = False
     ) -> VideoSponsorshipResponse | VideoSponsorshipJobResponse:
-        if params.video_uuid:
-            video = await self.video_repo.get_by_id(params.video_uuid, session)
-        else:
-            if params.youtube_id:
-                youtube_id = params.youtube_id
-            else:
-                youtube_id = await extract_id_from_url(params.youtube_url)
-            youtube_id = await ensure_video_exists_on_youtube(youtube_id)
-            video = await self.video_repo.get_by_youtube_id(youtube_id, session)
+        video, youtube_id = await get_video_and_youtube_id(params, self.video_repo, session)
 
         if not video:
             if not is_create:

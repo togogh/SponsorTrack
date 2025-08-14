@@ -2,10 +2,11 @@ from pydantic import HttpUrl
 from urllib.parse import urlparse, parse_qs
 from fastapi import HTTPException
 from backend.repositories.all import VideoRepository
-from backend.schemas.all import VideoCreate
+from backend.schemas.all import VideoCreate, VideoSponsorshipParams
 from sqlalchemy.ext.asyncio import AsyncSession
 from backend.models.all import Video
 from backend.utils.http import get_requests_session
+from typing import Tuple
 
 
 async def extract_id_from_url(url: HttpUrl) -> str:
@@ -42,10 +43,6 @@ async def ensure_video_exists_on_youtube(youtube_id: str) -> str:
     return youtube_id
 
 
-async def get_youtube_id(id: str, url: HttpUrl) -> str:
-    return id or await extract_id_from_url(url)
-
-
 async def create_video(
     youtube_id: str, video_repo: VideoRepository, session: AsyncSession
 ) -> Video:
@@ -54,15 +51,16 @@ async def create_video(
     return video
 
 
-async def get_or_create_video(
-    youtube_id: str, video_repo: VideoRepository, session: AsyncSession
-) -> Video:
-    video = await video_repo.get_by_youtube_id(youtube_id, session)
-    if not video:
-        video = await create_video(youtube_id, video_repo, session)
-    return video
-
-
-async def get_video(youtube_id: str, video_repo: VideoRepository, session: AsyncSession) -> Video:
-    video = await video_repo.get_by_youtube_id(youtube_id, session)
-    return video
+async def get_video_and_youtube_id(
+    params: VideoSponsorshipParams, video_repo: VideoRepository, session: AsyncSession
+) -> Tuple[Video, str]:
+    if params.video_uuid:
+        video = await video_repo.get_by_id(params.video_uuid, session)
+    else:
+        if params.youtube_id:
+            youtube_id = params.youtube_id
+        else:
+            youtube_id = await extract_id_from_url(params.youtube_url)
+        youtube_id = await ensure_video_exists_on_youtube(youtube_id)
+        video = await video_repo.get_by_youtube_id(youtube_id, session)
+    return video, youtube_id
