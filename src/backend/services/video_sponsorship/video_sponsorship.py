@@ -137,26 +137,31 @@ class VideoSponsorshipService:
                 if params.video_uuid:
                     raise HTTPException(status_code=404, detail="Video not found.")
                 else:
-                    job = await self.trigger_create_task(youtube_id, session)
-                    response = await self.get_job_response(job, session)
-                    return response
+                    job = await self.video_sponsorship_job_repo.get_by_youtube_id(
+                        youtube_id=youtube_id, session=session
+                    )
+                    if job:
+                        if job.status == JobStatus.SUCCESS:
+                            response = await self.get_sponsorships_response([], youtube_id, session)
+                            return response
+                        else:
+                            response = await self.get_job_response(job, session)
+                            return response
 
         sponsorships = await get_sponsorships(self.sponsorship_repo, session, video_id=video.id)
         if sponsorships:
             sponsored_segments = await get_sponsored_segments(
                 session, self.sponsored_segment_repo, video_id=video.id
             )
-            response = await self.get_sponsorships_response(
-                sponsored_segments, video.youtube_id, session
-            )
+            response = await self.get_sponsorships_response(sponsored_segments, youtube_id, session)
             return response
         else:
             job = await self.video_sponsorship_job_repo.get_by_youtube_id(
-                youtube_id=video.youtube_id, session=session
+                youtube_id=youtube_id, session=session
             )
             if job:
                 if job.status == JobStatus.SUCCESS:
-                    response = await self.get_sponsorships_response([], video.youtube_id, session)
+                    response = await self.get_sponsorships_response([], youtube_id, session)
                     return response
                 else:
                     response = await self.get_job_response(job, session)
@@ -190,7 +195,7 @@ class VideoSponsorshipService:
             )
         except HTTPException as e:
             if e.status_code == 404:
-                response = await self.get_sponsorships_response([], video.youtube_id, session)
+                response = await self.get_sponsorships_response([], youtube_id, session)
                 return response
             else:
                 raise e
@@ -214,9 +219,7 @@ class VideoSponsorshipService:
             session,
         )
         if sponsorships:
-            response = await self.get_sponsorships_response(
-                sponsored_segments, video.youtube_id, session
-            )
+            response = await self.get_sponsorships_response(sponsored_segments, youtube_id, session)
             return response
         else:
             raise HTTPException(status_code=404, detail="Sponsorships could not be created.")

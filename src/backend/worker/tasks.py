@@ -13,10 +13,3 @@ def process_create_video_sponsorships(youtube_id: str):
             return await service.create_video_sponsorships(youtube_id, session)
 
     return asyncio.run(run_async_task())
-
-    # from backend.services.video_sponsorship.video_sponsorship import VideoSponsorshipService
-    # from backend.core.session import get_sync_session
-
-    # service = VideoSponsorshipService.fresh_context()
-    # with get_sync_session() as session:
-    #     return asyncio.run(service.create_video_sponsorships(youtube_id, session))

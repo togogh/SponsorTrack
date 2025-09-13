@@ -56,6 +56,10 @@ async def get_video_and_youtube_id(
 ) -> Tuple[Video, str]:
     if params.video_uuid:
         video = await video_repo.get_by_id(params.video_uuid, session)
+        if video:
+            youtube_id = video.youtube_id
+        else:
+            youtube_id = None
     else:
         if params.youtube_id:
             youtube_id = params.youtube_id

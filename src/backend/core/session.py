@@ -5,8 +5,6 @@ from contextlib import asynccontextmanager
 from backend.core.settings import db_settings, deploy_settings
 from backend.core.types import DeployEnv
 from pydantic import PostgresDsn
-from contextlib import contextmanager
-from sqlalchemy import create_engine
 
 
 def get_db_url(url_type="async") -> PostgresDsn:
@@ -41,30 +39,6 @@ async def get_engine(schema=None):
         yield engine
     finally:
         await engine.dispose()
-
-
-@contextmanager
-def get_sync_session(schema=None):
-    if not schema:
-        if deploy_settings.DEPLOY_ENV == DeployEnv.PROD:
-            schema = db_settings.POSTGRES_PROD_SCHEMA
-        elif deploy_settings.DEPLOY_ENV == DeployEnv.TEST:
-            schema = db_settings.POSTGRES_TEST_SCHEMA
-        else:
-            schema = db_settings.POSTGRES_DEV_SCHEMA
-    engine = create_engine(
-        get_db_url(url_type="sync"), execution_options={"schema_translate_map": {"env": schema}}
-    )
-    SessionLocal = sessionmaker(bind=engine)
-    session = SessionLocal()
-    try:
-        yield session
-        session.commit()
-    except Exception:
-        session.rollback()
-        raise
-    finally:
-        session.close()
 
 
 @asynccontextmanager
