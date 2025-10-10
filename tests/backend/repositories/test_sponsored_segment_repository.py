@@ -1,15 +1,15 @@
-from backend.repositories.all import (
+from repositories.all import (
     SponsoredSegmentRepository,
     VideoRepository,
     SponsorshipRepository,
 )
-from backend.schemas.all import (
+from schemas.all import (
     SponsoredSegmentCreate,
     SponsoredSegmentUpdate,
     VideoCreate,
     SponsorshipCreate,
 )
-from backend.models.all import SponsoredSegment
+from models.all import SponsoredSegment
 import pytest
 from sqlalchemy.exc import IntegrityError
 
@@ -35,7 +35,9 @@ def entity_fields():
 
 
 @pytest.mark.asyncio(loop_scope="session")
-async def test_add(test_session, sponsored_segment_repo, video_repo, base_fields, entity_fields):
+async def test_add(
+    test_session, sponsored_segment_repo, video_repo, base_fields, entity_fields
+):
     youtube_id = "CvQ7e6yUtnw"
     video_data = {
         "youtube_id": youtube_id,
@@ -51,7 +53,9 @@ async def test_add(test_session, sponsored_segment_repo, video_repo, base_fields
         "parent_video_id": video_id,
     }
     sponsored_segment_create = SponsoredSegmentCreate(**first_segment_data)
-    sponsored_segment = await sponsored_segment_repo.add(sponsored_segment_create, test_session)
+    sponsored_segment = await sponsored_segment_repo.add(
+        sponsored_segment_create, test_session
+    )
     for field in base_fields + entity_fields:
         assert hasattr(sponsored_segment, field)
     for field in base_fields:
@@ -87,16 +91,22 @@ async def test_add(test_session, sponsored_segment_repo, video_repo, base_fields
 
 
 @pytest.mark.asyncio(loop_scope="session")
-async def test_get_by_id(test_session, sponsored_segment_repo, video_repo, sponsorship_repo):
+async def test_get_by_id(
+    test_session, sponsored_segment_repo, video_repo, sponsorship_repo
+):
     rand_uuid = "2df9f22f-a2e1-4498-940e-41c105a05f41"
 
     segment = await sponsored_segment_repo.get_by_id(rand_uuid, test_session)
     assert segment is None
 
-    segment = await sponsored_segment_repo.get_by_sponsorblock_id(rand_uuid, test_session)
+    segment = await sponsored_segment_repo.get_by_sponsorblock_id(
+        rand_uuid, test_session
+    )
     assert segment is None
 
-    segment = await sponsored_segment_repo.get_by_sponsorship_id(rand_uuid, test_session)
+    segment = await sponsored_segment_repo.get_by_sponsorship_id(
+        rand_uuid, test_session
+    )
     assert segment is None
 
     segments = await sponsored_segment_repo.get_by_video_id(rand_uuid, test_session)
@@ -135,7 +145,9 @@ async def test_get_by_id(test_session, sponsored_segment_repo, video_repo, spons
     sponsorship = await sponsorship_repo.add(sponsorship_create, test_session)
 
     for segment in segments:
-        queried_segment = await sponsored_segment_repo.get_by_id(segment.id, test_session)
+        queried_segment = await sponsored_segment_repo.get_by_id(
+            segment.id, test_session
+        )
         assert isinstance(queried_segment, SponsoredSegment)
         assert segment == queried_segment
 
@@ -151,7 +163,9 @@ async def test_get_by_id(test_session, sponsored_segment_repo, video_repo, spons
     assert isinstance(queried_segment, SponsoredSegment)
     assert segments[0] == queried_segment
 
-    queried_segments = await sponsored_segment_repo.get_by_video_id(video.id, test_session)
+    queried_segments = await sponsored_segment_repo.get_by_video_id(
+        video.id, test_session
+    )
     assert isinstance(queried_segments, list) and all(
         isinstance(item, SponsoredSegment) for item in queried_segments
     )
@@ -159,7 +173,9 @@ async def test_get_by_id(test_session, sponsored_segment_repo, video_repo, spons
 
 
 @pytest.mark.asyncio(loop_scope="session")
-async def test_update(test_session, sponsored_segment_repo, video_repo, base_fields, entity_fields):
+async def test_update(
+    test_session, sponsored_segment_repo, video_repo, base_fields, entity_fields
+):
     retained_fields = ["id", "created_at", "parent_video_id", "sponsorblock_id"]
     all_fields = base_fields + entity_fields
     changed_fields = [field for field in all_fields if field not in retained_fields]
@@ -185,7 +201,9 @@ async def test_update(test_session, sponsored_segment_repo, video_repo, base_fie
     }
     segment_create = SponsoredSegmentCreate(**original_segment_data)
     added_segment = await sponsored_segment_repo.add(segment_create, test_session)
-    added_segment_data = {k: v for k, v in added_segment.__dict__.items() if k in all_fields}
+    added_segment_data = {
+        k: v for k, v in added_segment.__dict__.items() if k in all_fields
+    }
     added_segment_copy = SponsoredSegment(**added_segment_data)
 
     new_segment_data = {
@@ -196,7 +214,9 @@ async def test_update(test_session, sponsored_segment_repo, video_repo, base_fie
     segment_update = SponsoredSegmentUpdate(**new_segment_data)
     await sponsored_segment_repo.update(added_segment.id, segment_update, test_session)
 
-    updated_segment = await sponsored_segment_repo.get_by_id(added_segment.id, test_session)
+    updated_segment = await sponsored_segment_repo.get_by_id(
+        added_segment.id, test_session
+    )
     await test_session.refresh(updated_segment)
     assert isinstance(updated_segment, SponsoredSegment)
 

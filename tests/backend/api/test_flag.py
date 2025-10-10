@@ -1,12 +1,12 @@
 import pytest
 from urllib.parse import urlencode
 from requests import codes
-from backend.repositories.all import (
+from repositories.all import (
     VideoRepository,
     SponsoredSegmentRepository,
     SponsorshipRepository,
 )
-from backend.schemas.all import VideoCreate, SponsoredSegmentCreate, SponsorshipCreate
+from schemas.all import VideoCreate, SponsoredSegmentCreate, SponsorshipCreate
 
 
 @pytest.fixture
@@ -71,7 +71,8 @@ async def test_flag_sponsored_segment(
     youtube_id = "_8rBQ4kxayU"
     video = await video_repo.add(VideoCreate(youtube_id=youtube_id), test_session)
     sponsored_segment = await sponsored_segment_repo.add(
-        SponsoredSegmentCreate(start_time=0, end_time=10, parent_video_id=video.id), test_session
+        SponsoredSegmentCreate(start_time=0, end_time=10, parent_video_id=video.id),
+        test_session,
     )
 
     request_params = {"sponsored_segment_id": sponsored_segment.id}
@@ -84,7 +85,9 @@ async def test_flag_sponsored_segment(
     assert data["field_flagged"] == field_flagged
 
     sponsorship = await sponsorship_repo.add(
-        SponsorshipCreate(sponsor_name="Sponsor", sponsored_segment_id=sponsored_segment.id),
+        SponsorshipCreate(
+            sponsor_name="Sponsor", sponsored_segment_id=sponsored_segment.id
+        ),
         test_session,
     )
 
@@ -114,27 +117,36 @@ async def test_flag_sponsorship(
     request_params = {"sponsorship_id": random_uuid}
     request_body = {"field_flagged": field_flagged}
     encoded_params = urlencode(request_params)
-    response = await client.post(f"/videos/sponsorships/flag?{encoded_params}", json=request_body)
+    response = await client.post(
+        f"/videos/sponsorships/flag?{encoded_params}", json=request_body
+    )
     assert response.status_code != codes.ok
 
     youtube_id = "BYTxPFj44uo"
     video = await video_repo.add(VideoCreate(youtube_id=youtube_id), test_session)
     sponsored_segment = await sponsored_segment_repo.add(
-        SponsoredSegmentCreate(start_time=5.3, end_time=199, parent_video_id=video.id), test_session
+        SponsoredSegmentCreate(start_time=5.3, end_time=199, parent_video_id=video.id),
+        test_session,
     )
     sponsorship = await sponsorship_repo.add(
-        SponsorshipCreate(sponsor_name="A Sponsor", sponsored_segment_id=sponsored_segment.id),
+        SponsorshipCreate(
+            sponsor_name="A Sponsor", sponsored_segment_id=sponsored_segment.id
+        ),
         test_session,
     )
 
     request_params = {"sponsorship_id": sponsorship.id}
     encoded_params = urlencode(request_params)
-    response = await client.post(f"/videos/sponsorships/flag?{encoded_params}", json=request_body)
+    response = await client.post(
+        f"/videos/sponsorships/flag?{encoded_params}", json=request_body
+    )
     assert response.status_code == codes.ok
     data = response.json()
     assert data["field_flagged"] == field_flagged
     assert data["status"] == "pending"
 
     request_body = {"field_flagged": "invalid_field"}
-    response = await client.post(f"/videos/sponsorships/flag?{encoded_params}", json=request_body)
+    response = await client.post(
+        f"/videos/sponsorships/flag?{encoded_params}", json=request_body
+    )
     assert response.status_code != codes.ok

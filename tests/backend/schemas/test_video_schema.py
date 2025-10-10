@@ -1,4 +1,4 @@
-from backend.schemas.video import VideoCreate
+from schemas.video import VideoCreate
 import pytest
 
 

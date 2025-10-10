@@ -1,9 +1,9 @@
-from backend.services.video_sponsorship.transcript import (
+from services.video_sponsorship.transcript import (
     fetch_transcript_and_language,
     map_transcript_to_segment_subtitles,
 )
-from backend.schemas.video_metadata import TranscriptSegment
-from backend.models.all import SponsoredSegment
+from schemas.video_metadata import TranscriptSegment
+from models.all import SponsoredSegment
 import pytest
 from pydantic import TypeAdapter
 
@@ -16,7 +16,9 @@ from pydantic import TypeAdapter
         ("1E3JfM_6LF4", "ja", "ja"),
     ],
 )
-async def test_fetch_transcript_and_language(youtube_id, input_language, output_language):
+async def test_fetch_transcript_and_language(
+    youtube_id, input_language, output_language
+):
     transcript, transcript_language = await fetch_transcript_and_language(
         youtube_id=youtube_id, language=input_language
     )
@@ -49,8 +51,16 @@ async def test_fetch_transcript_and_language(youtube_id, input_language, output_
         ),
         (
             [
-                {"text": "Let’s start with a bit of history.", "start": 0.0, "duration": 2.4},
-                {"text": "The origins go back several centuries.", "start": 2.5, "duration": 2.5},
+                {
+                    "text": "Let’s start with a bit of history.",
+                    "start": 0.0,
+                    "duration": 2.4,
+                },
+                {
+                    "text": "The origins go back several centuries.",
+                    "start": 2.5,
+                    "duration": 2.5,
+                },
                 {
                     "text": "It wasn’t until the 20th century that we saw real growth.",
                     "start": 5.1,
@@ -66,13 +76,21 @@ async def test_fetch_transcript_and_language(youtube_id, input_language, output_
         ),
         (
             [
-                {"text": "Uh, so I think it started around noon.", "start": 5.0, "duration": 2.0},
+                {
+                    "text": "Uh, so I think it started around noon.",
+                    "start": 5.0,
+                    "duration": 2.0,
+                },
                 {
                     "text": "We were just hanging out, nothing unusual.",
                     "start": 7.2,
                     "duration": 2.3,
                 },
-                {"text": "Then suddenly there was a loud bang.", "start": 9.5, "duration": 1.7},
+                {
+                    "text": "Then suddenly there was a loud bang.",
+                    "start": 9.5,
+                    "duration": 1.7,
+                },
             ],
             {
                 "start_time": 7,
@@ -83,7 +101,9 @@ async def test_fetch_transcript_and_language(youtube_id, input_language, output_
         ),
     ],
 )
-async def test_map_transcript_to_segment_subtitles(transcript, segment_dict, expected_subtitles):
+async def test_map_transcript_to_segment_subtitles(
+    transcript, segment_dict, expected_subtitles
+):
     segment = SponsoredSegment(**segment_dict)
     subtitles = await map_transcript_to_segment_subtitles(transcript, segment)
     assert subtitles == expected_subtitles

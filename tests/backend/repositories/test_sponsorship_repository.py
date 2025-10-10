@@ -1,15 +1,15 @@
-from backend.repositories.all import (
+from repositories.all import (
     SponsoredSegmentRepository,
     VideoRepository,
     SponsorshipRepository,
 )
-from backend.schemas.all import (
+from schemas.all import (
     SponsoredSegmentCreate,
     VideoCreate,
     SponsorshipCreate,
     SponsorshipUpdate,
 )
-from backend.models.all import Sponsorship
+from models.all import Sponsorship
 import pytest
 
 
@@ -35,7 +35,12 @@ def entity_fields():
 
 @pytest.mark.asyncio(loop_scope="session")
 async def test_add(
-    test_session, sponsored_segment_repo, video_repo, sponsorship_repo, base_fields, entity_fields
+    test_session,
+    sponsored_segment_repo,
+    video_repo,
+    sponsorship_repo,
+    base_fields,
+    entity_fields,
 ):
     youtube_id = "bnD6bf0K350"
     video_data = {
@@ -50,9 +55,14 @@ async def test_add(
         "parent_video_id": video.id,
     }
     sponsored_segment_create = SponsoredSegmentCreate(**first_segment_data)
-    sponsored_segment = await sponsored_segment_repo.add(sponsored_segment_create, test_session)
+    sponsored_segment = await sponsored_segment_repo.add(
+        sponsored_segment_create, test_session
+    )
 
-    sponsor_data = {"sponsor_name": "Sponsor", "sponsored_segment_id": sponsored_segment.id}
+    sponsor_data = {
+        "sponsor_name": "Sponsor",
+        "sponsored_segment_id": sponsored_segment.id,
+    }
     sponsorship_create = SponsorshipCreate(**sponsor_data)
     sponsorship = await sponsorship_repo.add(sponsorship_create, test_session)
     for field in base_fields + entity_fields:
@@ -77,13 +87,17 @@ async def test_add(
 
 
 @pytest.mark.asyncio(loop_scope="session")
-async def test_get_by_id(test_session, sponsored_segment_repo, video_repo, sponsorship_repo):
+async def test_get_by_id(
+    test_session, sponsored_segment_repo, video_repo, sponsorship_repo
+):
     rand_uuid = "2df9f22f-a2e1-4498-940e-41c105a05f41"
 
     sponsorship = await sponsorship_repo.get_by_id(rand_uuid, test_session)
     assert sponsorship is None
 
-    sponsorships = await sponsorship_repo.get_by_sponsorblock_id(rand_uuid, test_session)
+    sponsorships = await sponsorship_repo.get_by_sponsorblock_id(
+        rand_uuid, test_session
+    )
     assert sponsorships == []
 
     sponsorships = await sponsorship_repo.get_by_segment_id(rand_uuid, test_session)
@@ -140,7 +154,9 @@ async def test_get_by_id(test_session, sponsored_segment_repo, video_repo, spons
         sponsorships.append(sponsorship)
 
     for i, sponsorship in enumerate(sponsorships):
-        queried_sponsorship = await sponsorship_repo.get_by_id(sponsorship.id, test_session)
+        queried_sponsorship = await sponsorship_repo.get_by_id(
+            sponsorship.id, test_session
+        )
         assert isinstance(queried_sponsorship, Sponsorship)
         assert sponsorship == queried_sponsorship
 
@@ -167,7 +183,9 @@ async def test_get_by_id(test_session, sponsored_segment_repo, video_repo, spons
         else:
             assert queried_sponsorships == sponsorships[1:]
 
-    queried_sponsorships = await sponsorship_repo.get_by_video_id(video.id, test_session)
+    queried_sponsorships = await sponsorship_repo.get_by_video_id(
+        video.id, test_session
+    )
     assert isinstance(queried_sponsorships, list) and all(
         isinstance(item, Sponsorship) for item in queried_sponsorships
     )
@@ -176,14 +194,21 @@ async def test_get_by_id(test_session, sponsored_segment_repo, video_repo, spons
 
 @pytest.mark.asyncio(loop_scope="session")
 async def test_update(
-    test_session, sponsored_segment_repo, video_repo, sponsorship_repo, base_fields, entity_fields
+    test_session,
+    sponsored_segment_repo,
+    video_repo,
+    sponsorship_repo,
+    base_fields,
+    entity_fields,
 ):
     retained_fields = ["id", "created_at", "sponsored_segment_id"]
     all_fields = base_fields + entity_fields
     changed_fields = [field for field in all_fields if field not in retained_fields]
 
     id = "a6945747-6dab-429e-a2cf-4c3d2f0e0727"
-    await sponsorship_repo.update(id, SponsorshipUpdate(sponsor_name="blabla"), test_session)
+    await sponsorship_repo.update(
+        id, SponsorshipUpdate(sponsor_name="blabla"), test_session
+    )
     updated_sponsorship = await sponsorship_repo.get_by_id(id, test_session)
     assert updated_sponsorship is None
 
@@ -221,17 +246,25 @@ async def test_update(
         "sponsor_offer": "Only the best",
     }
     sponsorship_update = SponsorshipUpdate(**new_sponsorship_data)
-    await sponsorship_repo.update(added_sponsorship.id, sponsorship_update, test_session)
+    await sponsorship_repo.update(
+        added_sponsorship.id, sponsorship_update, test_session
+    )
 
-    updated_sponsorship = await sponsorship_repo.get_by_id(added_sponsorship.id, test_session)
+    updated_sponsorship = await sponsorship_repo.get_by_id(
+        added_sponsorship.id, test_session
+    )
     await test_session.refresh(updated_sponsorship)
     assert isinstance(updated_sponsorship, Sponsorship)
 
     for field in retained_fields:
         assert getattr(added_sponsorship, field) == getattr(updated_sponsorship, field)
-        assert getattr(added_sponsorship_copy, field) == getattr(updated_sponsorship, field)
+        assert getattr(added_sponsorship_copy, field) == getattr(
+            updated_sponsorship, field
+        )
     for field in changed_fields:
         assert getattr(added_sponsorship, field) == getattr(updated_sponsorship, field)
-        assert getattr(added_sponsorship_copy, field) != getattr(updated_sponsorship, field)
+        assert getattr(added_sponsorship_copy, field) != getattr(
+            updated_sponsorship, field
+        )
         if field != "updated_at":
             assert getattr(updated_sponsorship, field) == new_sponsorship_data[field]

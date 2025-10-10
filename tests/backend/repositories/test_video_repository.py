@@ -1,6 +1,6 @@
-from backend.repositories.all import VideoRepository
-from backend.schemas.all import VideoCreate, VideoUpdate
-from backend.models.all import Video
+from repositories.all import VideoRepository
+from schemas.all import VideoCreate, VideoUpdate
+from models.all import Video
 import pytest
 from sqlalchemy.exc import IntegrityError
 from datetime import datetime
@@ -108,7 +108,9 @@ async def test_update(test_session, repo, base_fields, entity_fields):
     }
     video_create = VideoCreate(**original_video_data)
     added_video = await repo.add(video_create, test_session)
-    added_video_data = {k: v for k, v in added_video.__dict__.items() if k in all_fields}
+    added_video_data = {
+        k: v for k, v in added_video.__dict__.items() if k in all_fields
+    }
     added_video_copy = Video(**added_video_data)
 
     new_video_data = {

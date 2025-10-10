@@ -1,17 +1,17 @@
-from backend.repositories.all import (
+from repositories.all import (
     SponsoredSegmentRepository,
     VideoRepository,
     SponsorshipRepository,
     GeneratedSponsorshipRepository,
 )
-from backend.schemas.all import (
+from schemas.all import (
     SponsoredSegmentCreate,
     VideoCreate,
     SponsorshipCreate,
     GeneratedSponsorshipCreate,
     GeneratedSponsorshipUpdate,
 )
-from backend.models.all import GeneratedSponsorship
+from models.all import GeneratedSponsorship
 import pytest
 
 
@@ -63,9 +63,14 @@ async def test_add(
         "parent_video_id": video.id,
     }
     sponsored_segment_create = SponsoredSegmentCreate(**first_segment_data)
-    sponsored_segment = await sponsored_segment_repo.add(sponsored_segment_create, test_session)
+    sponsored_segment = await sponsored_segment_repo.add(
+        sponsored_segment_create, test_session
+    )
 
-    sponsor_data = {"sponsor_name": "Sponsor", "sponsored_segment_id": sponsored_segment.id}
+    sponsor_data = {
+        "sponsor_name": "Sponsor",
+        "sponsored_segment_id": sponsored_segment.id,
+    }
     sponsorship_create = SponsorshipCreate(**sponsor_data)
     sponsorship = await sponsorship_repo.add(sponsorship_create, test_session)
 
@@ -108,14 +113,20 @@ async def test_add(
 
 @pytest.mark.asyncio(loop_scope="session")
 async def test_get_by_id(
-    test_session, sponsored_segment_repo, video_repo, sponsorship_repo, generated_sponsorship_repo
+    test_session,
+    sponsored_segment_repo,
+    video_repo,
+    sponsorship_repo,
+    generated_sponsorship_repo,
 ):
     rand_uuid = "2df9f22f-a2e1-4498-940e-41c105a05f41"
 
     sponsorship = await generated_sponsorship_repo.get_by_id(rand_uuid, test_session)
     assert sponsorship is None
 
-    sponsorships = await generated_sponsorship_repo.get_by_sponsorship_id(rand_uuid, test_session)
+    sponsorships = await generated_sponsorship_repo.get_by_sponsorship_id(
+        rand_uuid, test_session
+    )
     assert sponsorships == []
 
     youtube_id = "u7WaC429YcU"
@@ -178,11 +189,14 @@ async def test_get_by_id(
         assert isinstance(queried_generated_sponsorship, GeneratedSponsorship)
         assert generated_sponsorship == queried_generated_sponsorship
 
-        queried_generated_sponsorships = await generated_sponsorship_repo.get_by_sponsorship_id(
-            sponsorships[i].id, test_session
+        queried_generated_sponsorships = (
+            await generated_sponsorship_repo.get_by_sponsorship_id(
+                sponsorships[i].id, test_session
+            )
         )
         assert isinstance(queried_generated_sponsorships, list) and all(
-            isinstance(item, GeneratedSponsorship) for item in queried_generated_sponsorships
+            isinstance(item, GeneratedSponsorship)
+            for item in queried_generated_sponsorships
         )
         assert queried_generated_sponsorships == [generated_sponsorships[i]]
 
@@ -205,7 +219,9 @@ async def test_update(
     await generated_sponsorship_repo.update(
         id, GeneratedSponsorshipUpdate(sponsor_name="blabla"), test_session
     )
-    updated_generated_sponsorship = await generated_sponsorship_repo.get_by_id(id, test_session)
+    updated_generated_sponsorship = await generated_sponsorship_repo.get_by_id(
+        id, test_session
+    )
     assert updated_generated_sponsorship is None
 
     video_data = {
@@ -237,14 +253,18 @@ async def test_update(
         "provider": "the void",
         "sponsorship_id": sponsorship.id,
     }
-    generated_sponsorship_create = GeneratedSponsorshipCreate(**original_generated_sponsorship_data)
+    generated_sponsorship_create = GeneratedSponsorshipCreate(
+        **original_generated_sponsorship_data
+    )
     added_generated_sponsorship = await generated_sponsorship_repo.add(
         generated_sponsorship_create, test_session
     )
     added_generated_sponsorship_data = {
         k: v for k, v in added_generated_sponsorship.__dict__.items() if k in all_fields
     }
-    added_generated_sponsorship_copy = GeneratedSponsorship(**added_generated_sponsorship_data)
+    added_generated_sponsorship_copy = GeneratedSponsorship(
+        **added_generated_sponsorship_data
+    )
 
     new_generated_sponsorship_data = {
         "sponsor_name": "better advertiser",
@@ -258,7 +278,9 @@ async def test_update(
         "prompt": "do this",
         "sponsorship_id": sponsorship.id,
     }
-    generated_sponsorship_update = GeneratedSponsorshipUpdate(**new_generated_sponsorship_data)
+    generated_sponsorship_update = GeneratedSponsorshipUpdate(
+        **new_generated_sponsorship_data
+    )
     await generated_sponsorship_repo.update(
         added_generated_sponsorship.id, generated_sponsorship_update, test_session
     )

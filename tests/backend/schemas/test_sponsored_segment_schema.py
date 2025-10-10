@@ -1,4 +1,4 @@
-from backend.schemas.sponsored_segment import SponsoredSegmentUpdate
+from schemas.sponsored_segment import SponsoredSegmentUpdate
 from pydantic import ValidationError
 import pytest
 
@@ -19,6 +19,8 @@ async def test_validate_times(start_time, end_time, expected_error):
         with pytest.raises(expected_error):
             SponsoredSegmentUpdate(start_time=start_time, end_time=end_time)
     else:
-        sponsored_segment = SponsoredSegmentUpdate(start_time=start_time, end_time=end_time)
+        sponsored_segment = SponsoredSegmentUpdate(
+            start_time=start_time, end_time=end_time
+        )
         assert start_time == sponsored_segment.start_time
         assert end_time == sponsored_segment.end_time

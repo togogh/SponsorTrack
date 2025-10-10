@@ -1,5 +1,5 @@
-from backend.services.video_sponsorship.video_metadata import download_metadata
-from backend.schemas.all import MetadataJson
+from services.video_sponsorship.video_metadata import download_metadata
+from schemas.all import MetadataJson
 
 
 async def test_download_metadata():

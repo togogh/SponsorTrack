@@ -1,15 +1,15 @@
-from backend.services.video_sponsorship.sponsored_segments import (
+from services.video_sponsorship.sponsored_segments import (
     download_sponsorblock,
     get_sponsored_segments,
     get_or_create_sponsored_segments,
 )
-from backend.repositories.all import (
+from repositories.all import (
     VideoRepository,
     SponsoredSegmentRepository,
     SponsorshipRepository,
 )
-from backend.models.all import SponsoredSegment
-from backend.schemas.all import VideoCreate, SponsorshipCreate, SponsoredSegmentCreate
+from models.all import SponsoredSegment
+from schemas.all import VideoCreate, SponsorshipCreate, SponsoredSegmentCreate
 import pytest
 from fastapi.exceptions import HTTPException
 
@@ -51,7 +51,9 @@ async def test_get_sponsored_segments(
 ):
     with pytest.raises(ValueError):
         try:
-            await get_sponsored_segments(test_session, sponsored_segment_repo, None, None)
+            await get_sponsored_segments(
+                test_session, sponsored_segment_repo, None, None
+            )
         finally:
             await test_session.rollback()
 
@@ -83,11 +85,15 @@ async def test_get_sponsored_segments(
     ]
     segments = []
     for data in segments_data:
-        segment = await sponsored_segment_repo.add(SponsoredSegmentCreate(**data), test_session)
+        segment = await sponsored_segment_repo.add(
+            SponsoredSegmentCreate(**data), test_session
+        )
         segments.append(segment)
 
     sponsorship = await sponsorship_repo.add(
-        SponsorshipCreate(sponsor_name="A Sponsor", sponsored_segment_id=segments[0].id),
+        SponsorshipCreate(
+            sponsor_name="A Sponsor", sponsored_segment_id=segments[0].id
+        ),
         test_session,
     )
 

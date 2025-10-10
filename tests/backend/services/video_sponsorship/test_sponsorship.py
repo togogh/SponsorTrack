@@ -1,16 +1,21 @@
-from backend.services.video_sponsorship.sponsorship import (
+from services.video_sponsorship.sponsorship import (
     get_sponsorships,
     create_prompt,
     create_sponsorships,
 )
-from backend.repositories.all import (
+from repositories.all import (
     VideoRepository,
     SponsoredSegmentRepository,
     SponsorshipRepository,
     GeneratedSponsorshipRepository,
 )
-from backend.schemas.all import VideoCreate, SponsorshipCreate, SponsoredSegmentCreate, MetadataJson
-from backend.models.all import Sponsorship, SponsoredSegment, GeneratedSponsorship
+from schemas.all import (
+    VideoCreate,
+    SponsorshipCreate,
+    SponsoredSegmentCreate,
+    MetadataJson,
+)
+from models.all import Sponsorship, SponsoredSegment, GeneratedSponsorship
 import pytest
 from thefuzz import fuzz
 
@@ -36,7 +41,9 @@ def generated_sponsorship_repo():
 
 
 @pytest.mark.asyncio(loop_scope="session")
-async def test_get_sponsorships(test_session, sponsored_segment_repo, sponsorship_repo, video_repo):
+async def test_get_sponsorships(
+    test_session, sponsored_segment_repo, sponsorship_repo, video_repo
+):
     rand_uuid = "39fb588f-5db5-4597-9887-fa11d074492e"
     sponsorships = await get_sponsorships(rand_uuid, sponsorship_repo, test_session)
     assert sponsorships == []
@@ -58,7 +65,9 @@ async def test_get_sponsorships(test_session, sponsored_segment_repo, sponsorshi
     ]
     segments = []
     for data in segments_data:
-        segment = await sponsored_segment_repo.add(SponsoredSegmentCreate(**data), test_session)
+        segment = await sponsored_segment_repo.add(
+            SponsoredSegmentCreate(**data), test_session
+        )
         segments.append(segment)
 
     sponsorships_data = [
@@ -85,10 +94,14 @@ async def test_get_sponsorships(test_session, sponsored_segment_repo, sponsorshi
     ]
     sponsorships = []
     for data in sponsorships_data:
-        sponsorship = await sponsorship_repo.add(SponsorshipCreate(**data), test_session)
+        sponsorship = await sponsorship_repo.add(
+            SponsorshipCreate(**data), test_session
+        )
         sponsorships.append(sponsorship)
 
-    response_sponsorships = await get_sponsorships(video.id, sponsorship_repo, test_session)
+    response_sponsorships = await get_sponsorships(
+        video.id, sponsorship_repo, test_session
+    )
     assert len(response_sponsorships) == 5
     assert isinstance(response_sponsorships, list) and all(
         isinstance(item, Sponsorship) for item in response_sponsorships
@@ -260,7 +273,9 @@ async def test_create_sponsorships(
     segments = []
     for data in segments_data:
         data["parent_video_id"] = video.id
-        segment = await sponsored_segment_repo.add(SponsoredSegmentCreate(**data), test_session)
+        segment = await sponsored_segment_repo.add(
+            SponsoredSegmentCreate(**data), test_session
+        )
         segments.append(segment)
 
     sponsorships = await create_sponsorships(

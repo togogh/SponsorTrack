@@ -1,8 +1,8 @@
-from backend.services.generators.get_generator import get_generator
-from backend.core.types import Generator
-from backend.services.generators.hf_generator import HuggingFaceGenerator
-from backend.services.generators.or_generator import OpenRouterGenerator
-from backend.services.generators.base_generator import BaseGenerator
+from services.generators.get_generator import get_generator
+from core.types import Generator
+from services.generators.hf_generator import HuggingFaceGenerator
+from services.generators.or_generator import OpenRouterGenerator
+from services.generators.base_generator import BaseGenerator
 
 
 async def test_get_generator():

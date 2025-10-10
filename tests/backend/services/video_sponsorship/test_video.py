@@ -1,4 +1,4 @@
-from backend.services.video_sponsorship.video import (
+from services.video_sponsorship.video import (
     extract_id_from_url,
     get_youtube_id,
     create_video,
@@ -6,8 +6,8 @@ from backend.services.video_sponsorship.video import (
 )
 import pytest
 from fastapi.exceptions import HTTPException
-from backend.repositories.all import VideoRepository
-from backend.models.all import Video
+from repositories.all import VideoRepository
+from models.all import Video
 from pydantic import ValidationError
 from sqlalchemy.exc import IntegrityError
 
@@ -25,7 +25,11 @@ def repo():
         ("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s", "dQw4w9WgXcQ", None),
         ("https://www.youtube.com/embed/dQw4w9WgXcQ", "dQw4w9WgXcQ", None),
         ("https://m.youtube.com/watch?v=dQw4w9WgXcQ", "dQw4w9WgXcQ", None),
-        ("https://www.youtube.com/watch?v=dQw4w9WgXcQ&feature=youtu.be", "dQw4w9WgXcQ", None),
+        (
+            "https://www.youtube.com/watch?v=dQw4w9WgXcQ&feature=youtu.be",
+            "dQw4w9WgXcQ",
+            None,
+        ),
         ("https://www.youtube.com/watch?v=", "", HTTPException),
         ("https://www.youtube.com/watch?vid=dQw4w9WgXcQ", "", HTTPException),
         ("https://www.youtube.com/watch", "", HTTPException),
@@ -58,7 +62,12 @@ async def test_extract_id_from_url(input, output, error):
         (None, "https://www.youtube.com/watch?v=dQw4w9WgXcQ", "dQw4w9WgXcQ", None),
         (None, "https://youtu.be/dQw4w9WgXcQ", "dQw4w9WgXcQ", None),
         (None, "https://www.youtube.com/embed/dQw4w9WgXcQ", "dQw4w9WgXcQ", None),
-        (None, "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s", "dQw4w9WgXcQ", None),
+        (
+            None,
+            "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s",
+            "dQw4w9WgXcQ",
+            None,
+        ),
         (None, "https://m.youtube.com/watch?v=dQw4w9WgXcQ", "dQw4w9WgXcQ", None),
         (None, "", None, HTTPException),
         (None, "https://www.youtube.com/watch?v=", None, HTTPException),

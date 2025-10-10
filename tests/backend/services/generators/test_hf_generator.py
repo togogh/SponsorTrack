@@ -1,8 +1,8 @@
-from backend.services.generators.hf_generator import HuggingFaceGenerator
+from services.generators.hf_generator import HuggingFaceGenerator
 from huggingface_hub import InferenceClient
 from huggingface_hub.errors import RepositoryNotFoundError
-from backend.core.settings import generator_settings
-from backend.core.types import Generator
+from core.settings import generator_settings
+from core.types import Generator
 import pytest
 
 

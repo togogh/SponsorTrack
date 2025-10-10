@@ -1,4 +1,4 @@
-from backend.schemas.flag import VideoFlagPostParams
+from schemas.flag import VideoFlagPostParams
 import pytest
 from pydantic import ValidationError
 
@@ -6,7 +6,9 @@ from pydantic import ValidationError
 @pytest.mark.parametrize(
     "youtube_id, video_id, expected_error",
     [
-        pytest.param("7a_wOgXrHn8", "b23cf2b9-e5da-42ed-b1d1-0ef7c5974b01", ValidationError),
+        pytest.param(
+            "7a_wOgXrHn8", "b23cf2b9-e5da-42ed-b1d1-0ef7c5974b01", ValidationError
+        ),
         pytest.param(None, "b23cf2b9-e5da-42ed-b1d1-0ef7c5974b01", None),
         pytest.param(None, "invalid-id", ValidationError),
         pytest.param("7a_wOgXrHn8", None, None),

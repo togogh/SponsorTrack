@@ -1,4 +1,4 @@
-from backend.schemas.sponsorship import SponsorshipUpdate
+from schemas.sponsorship import SponsorshipUpdate
 from pydantic import ValidationError
 import pytest
 
@@ -7,7 +7,11 @@ import pytest
     "sponsor_links, expected_error",
     [
         pytest.param(
-            ["https://www.bbc.com/news/world-asia-12345678", "https://vimeo.com/123456"], None
+            [
+                "https://www.bbc.com/news/world-asia-12345678",
+                "https://vimeo.com/123456",
+            ],
+            None,
         ),
         pytest.param(["not_a_url", "https://vimeo.com/123456"], ValidationError),
         pytest.param("https://vimeo.com/123456", ValidationError),

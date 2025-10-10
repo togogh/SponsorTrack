@@ -1,10 +1,10 @@
-from backend.repositories.all import (
+from repositories.all import (
     SponsoredSegmentRepository,
     VideoRepository,
     SponsorshipRepository,
     FlagRepository,
 )
-from backend.schemas.all import (
+from schemas.all import (
     SponsoredSegmentCreate,
     VideoCreate,
     SponsorshipCreate,
@@ -14,9 +14,9 @@ from backend.schemas.all import (
     SponsorshipFlagCreate,
     VideoFlagCreate,
 )
-from backend.schemas.flag import FlagStatus
-from backend.models.flag import EntityType
-from backend.models.all import Flag
+from schemas.flag import FlagStatus
+from models.flag import EntityType
+from models.all import Flag
 import pytest
 
 
@@ -86,9 +86,14 @@ async def test_get_by_id(
         "parent_video_id": video.id,
     }
     sponsored_segment_create = SponsoredSegmentCreate(**segment_data)
-    sponsored_segment = await sponsored_segment_repo.add(sponsored_segment_create, test_session)
+    sponsored_segment = await sponsored_segment_repo.add(
+        sponsored_segment_create, test_session
+    )
 
-    sponsor_data = {"sponsor_name": "Sponsor", "sponsored_segment_id": sponsored_segment.id}
+    sponsor_data = {
+        "sponsor_name": "Sponsor",
+        "sponsored_segment_id": sponsored_segment.id,
+    }
     sponsorship_create = SponsorshipCreate(**sponsor_data)
     sponsorship = await sponsorship_repo.add(sponsorship_create, test_session)
 
@@ -111,9 +116,13 @@ async def test_get_by_id(
         "entity_id": sponsored_segment.id,
     }
     segment_flag_create = SponsoredSegmentFlagCreate(**segment_flag_data)
-    flag = await flag_repo.add(EntityType.sponsored_segment, segment_flag_create, test_session)
+    flag = await flag_repo.add(
+        EntityType.sponsored_segment, segment_flag_create, test_session
+    )
 
-    queried_flags = await flag_repo.get_by_segment_id(sponsored_segment.id, test_session)
+    queried_flags = await flag_repo.get_by_segment_id(
+        sponsored_segment.id, test_session
+    )
     queried_flag = queried_flags[0]
     assert isinstance(queried_flag, Flag)
     assert flag == queried_flag
@@ -124,7 +133,9 @@ async def test_get_by_id(
         "entity_id": sponsorship.id,
     }
     sponsorship_flag_create = SponsorshipFlagCreate(**sponsorship_flag_data)
-    flag = await flag_repo.add(EntityType.sponsorship, sponsorship_flag_create, test_session)
+    flag = await flag_repo.add(
+        EntityType.sponsorship, sponsorship_flag_create, test_session
+    )
 
     queried_flags = await flag_repo.get_by_sponsorship_id(sponsorship.id, test_session)
     queried_flag = queried_flags[0]
@@ -138,7 +149,13 @@ async def test_get_by_id(
 
 @pytest.mark.asyncio(loop_scope="session")
 async def test_update(test_session, video_repo, flag_repo, base_fields, entity_fields):
-    retained_fields = ["id", "entity_id", "created_at", "field_flagged", "value_flagged"]
+    retained_fields = [
+        "id",
+        "entity_id",
+        "created_at",
+        "field_flagged",
+        "value_flagged",
+    ]
     all_fields = base_fields + entity_fields
     changed_fields = [field for field in all_fields if field not in retained_fields]
 

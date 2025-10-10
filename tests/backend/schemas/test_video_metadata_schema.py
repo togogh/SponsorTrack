@@ -1,4 +1,4 @@
-from backend.schemas.video_metadata import VideoMetadataUpdate, MetadataJson
+from schemas.video_metadata import VideoMetadataUpdate, MetadataJson
 import pytest
 from pydantic import ValidationError
 

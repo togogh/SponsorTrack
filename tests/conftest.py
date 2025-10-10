@@ -1,10 +1,10 @@
 import pytest_asyncio
 import pytest
-from backend.core.session import get_engine, get_session, session_dependency
-from backend.core.settings import db_settings
+from core.session import get_engine, get_session, session_dependency
+from core.settings import db_settings
 from sqlalchemy import text
 from httpx import AsyncClient, ASGITransport
-from backend.main import app
+from main import app
 
 
 @pytest_asyncio.fixture(scope="session")
@@ -28,7 +28,9 @@ async def reset_test_schema(test_engine):
         if tables:
             table_names = [f"{db_settings.POSTGRES_TEST_SCHEMA}.{t[0]}" for t in tables]
             await session.execute(
-                text(f"TRUNCATE TABLE {', '.join(table_names)} RESTART IDENTITY CASCADE")
+                text(
+                    f"TRUNCATE TABLE {', '.join(table_names)} RESTART IDENTITY CASCADE"
+                )
             )
             await session.commit()
 
@@ -50,7 +52,9 @@ async def client(test_session):
         yield test_session
 
     app.dependency_overrides[session_dependency] = override_session_dependency
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://test"
+    ) as c:
         yield c
 
 

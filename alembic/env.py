@@ -1,11 +1,11 @@
 from logging.config import fileConfig
-from backend.core.session import get_engine
-from backend.models.all import Base
-from backend.core.settings import db_settings
+from core.session import get_engine
+from models.all import Base
+from core.settings import db_settings
 from sqlalchemy import MetaData
 from alembic import context
 import asyncio
-from backend.logs.config import get_logger
+from logs.config import get_logger
 
 
 logger = get_logger(__name__)
@@ -68,7 +68,9 @@ async def run_migrations_online() -> None:
     for table in Base.metadata.tables.values():
         table.tometadata(
             translated,
-            schema=db_settings.POSTGRES_PROD_SCHEMA if table.schema == "env" else table.schema,
+            schema=db_settings.POSTGRES_PROD_SCHEMA
+            if table.schema == "env"
+            else table.schema,
             referred_schema_fn=translate_schema,
         )
 

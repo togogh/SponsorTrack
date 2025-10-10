@@ -1,4 +1,4 @@
-from backend.schemas.video_sponsorship import VideoSponsorshipRequest
+from schemas.video_sponsorship import VideoSponsorshipRequest
 import pytest
 from pydantic import ValidationError
 
@@ -22,7 +22,11 @@ from pydantic import ValidationError
             "https://music.youtube.com/watch?v=dQw4w9WgXcQ",
             None,
         ),
-        ("http://youtube.com/watch?v=dQw4w9WgXcQ", "http://youtube.com/watch?v=dQw4w9WgXcQ", None),
+        (
+            "http://youtube.com/watch?v=dQw4w9WgXcQ",
+            "http://youtube.com/watch?v=dQw4w9WgXcQ",
+            None,
+        ),
         ("https://www.notyoutube.com/watch?v=dQw4w9WgXcQ", None, ValidationError),
         ("https://youtube.com.evil.com/watch?v=dQw4w9WgXcQ", None, ValidationError),
         ("https://vimeo.com/123456", None, ValidationError),

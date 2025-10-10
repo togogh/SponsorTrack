@@ -1,6 +1,6 @@
-from backend.repositories.all import VideoMetadataRepository, VideoRepository
-from backend.schemas.all import VideoMetadataCreate, VideoMetadataUpdate, VideoCreate
-from backend.models.all import VideoMetadata
+from repositories.all import VideoMetadataRepository, VideoRepository
+from schemas.all import VideoMetadataCreate, VideoMetadataUpdate, VideoCreate
+from models.all import VideoMetadata
 import pytest
 from sqlalchemy.exc import IntegrityError
 
@@ -96,7 +96,9 @@ async def test_get_by_id(test_session, metadata_repo, video_repo):
 
 
 @pytest.mark.asyncio(loop_scope="session")
-async def test_update(test_session, video_repo, metadata_repo, base_fields, entity_fields):
+async def test_update(
+    test_session, video_repo, metadata_repo, base_fields, entity_fields
+):
     retained_fields = ["id", "video_id", "created_at"]
     all_fields = base_fields + entity_fields
     changed_fields = [field for field in all_fields if field not in retained_fields]
@@ -138,7 +140,9 @@ async def test_update(test_session, video_repo, metadata_repo, base_fields, enti
     }
     metadata_create = VideoMetadataCreate(**original_metadata_data)
     added_metadata = await metadata_repo.add(metadata_create, test_session)
-    added_metadata_data = {k: v for k, v in added_metadata.__dict__.items() if k in all_fields}
+    added_metadata_data = {
+        k: v for k, v in added_metadata.__dict__.items() if k in all_fields
+    }
     added_metadata_copy = VideoMetadata(**added_metadata_data)
 
     new_metadata_data = {

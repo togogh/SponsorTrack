@@ -1,6 +1,6 @@
-from backend.services.generators.or_generator import OpenRouterGenerator
-from backend.core.settings import generator_settings
-from backend.core.types import Generator
+from services.generators.or_generator import OpenRouterGenerator
+from core.settings import generator_settings
+from core.types import Generator
 from openai import OpenAI, BadRequestError
 import pytest
 
