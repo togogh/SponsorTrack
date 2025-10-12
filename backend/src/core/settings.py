@@ -25,8 +25,7 @@ class DBSettings(BaseSettingsFromEnv):
     POSTGRES_USER: str  # Postgres username
     POSTGRES_PASSWORD: str  # Postgres password
     POSTGRES_SERVER: str  # Postgres server/host
-    POSTGRES_REMOTE_PORT: int | None  # Postgres port in server/host
-    POSTGRES_LOCAL_PORT: int  # Local postgres port
+    POSTGRES_PORT: int | None  # Postgres port
     POSTGRES_DB: str  # Postgres database name
     POSTGRES_DEV_SCHEMA: str  # Postgres schema name for dev environment
     POSTGRES_PROD_SCHEMA: str  # Postgres schema name for prod environment
